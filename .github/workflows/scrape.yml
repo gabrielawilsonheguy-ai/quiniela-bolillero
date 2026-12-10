@@ -2,15 +2,18 @@ name: Scrape Quiniela
 
 on:
   schedule:
-    - cron: "0 14 * * *"
-    - cron: "30 15 * * *"
-    - cron: "30 18 * * *"
-    - cron: "30 21 * * *"
-    - cron: "30 0 * * *"
+    # Cada 20 minutos, de 10:00 a 22:40 (hora de Argentina).
+    # GitHub a veces atrasa o saltea corridas: así, si una se atrasa, la siguiente la cubre.
+    - cron: "*/20 13-23 * * *"
+    - cron: "*/20 0-1 * * *"
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
 
 jobs:
   scrape:
@@ -38,5 +41,6 @@ jobs:
             echo "Sin novedades, no hay nada para commitear."
           else
             git commit -m "Resultados $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase --quiet || true
             git push
           fi
